@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIST ResolveAI — Grievance Root-Cause Intelligence | Bansal College Bhopal</title>
+<meta name="description" content="AI-powered grievance root-cause intelligence and repeat-complaint prevention dashboard for Bansal Institute of Science & Technology, Bhopal.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ============ RESET & THEME ============ */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  color-scheme:dark;
+  --bg:#060a14; --bg2:#0a101f;
+  --panel:rgba(15,23,42,.66); --panel2:#0f172a;
+  --border:rgba(148,163,184,.14); --border2:rgba(148,163,184,.28);
+  --text:#e6edf7; --muted:#8ea0b5;
+  --accent:#6366f1; --accent2:#22d3ee; --accent3:#a855f7;
+  --good:#34d399; --warn:#fbbf24; --bad:#f87171; --info:#60a5fa;
+  --chipbg:rgba(148,163,184,.08);
+  --shadow:0 24px 70px rgba(3,7,18,.55);
+  --grad:linear-gradient(135deg,#6366f1 0%,#8b5cf6 50%,#22d3ee 100%);
+  --font-head:'Sora',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+}
+[data-theme="light"]{
+  color-scheme:light;
+  --bg:#eef2f8; --bg2:#f7f9fc;
+  --panel:rgba(255,255,255,.82); --panel2:#ffffff;
+  --border:rgba(15,23,42,.1); --border2:rgba(15,23,42,.22);
+  --text:#0f172a; --muted:#5b6b80;
+  --accent:#4f46e5; --accent2:#0891b2; --accent3:#9333ea;
+  --good:#059669; --warn:#d97706; --bad:#dc2626; --info:#2563eb;
+  --chipbg:rgba(15,23,42,.05);
+  --shadow:0 18px 50px rgba(15,23,42,.12);
+}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{
+  font-family:var(--font-body);color:var(--text);line-height:1.6;
+  background:radial-gradient(1100px 560px at 85% -8%,rgba(99,102,241,.14),transparent 60%),
+             radial-gradient(900px 500px at -10% 30%,rgba(34,211,238,.09),transparent 55%),
+             var(--bg);
+  transition:background .4s,color .4s;overflow-x:hidden;
+}
+[data-theme="light"] body{background:radial-gradient(1100px 560px at 85% -8%,rgba(79,70,229,.08),transparent 60%),var(--bg)}
+::selection{background:rgba(99,102,241,.4)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:rgba(148,163,184,.3);border-radius:99px}
+::-webkit-scrollbar-track{background:transparent}
+img,canvas{display:block;max-width:100%}
+a{text-decoration:none;color:inherit}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.2}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;border-radius:6px}
+
+.container{max-width:1200px;margin:0 auto;padding:0 22px}
+.section{padding:88px 0}
+.section.alt{background:var(--bg2);border-block:1px solid var(--border)}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hl{color:var(--accent2);font-weight:600}
+
+/* ============ REVEAL ANIMATIONS ============ */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease;transition-delay:var(--d,0s)}
+.reveal.visible{opacity:1;transform:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes spinBar{from{width:4%}to{width:96%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ============ TOP NOTICE + NAVBAR ============ */
+.notice{
+  background:linear-gradient(90deg,rgba(99,102,241,.18),rgba(34,211,238,.18));
+  border-bottom:1px solid var(--border);
+  padding:8px 16px;text-align:center;font-size:.82rem;color:var(--text);
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--good);animation:pulse 1.8s infinite}
+
+.navbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(6,10,20,.78);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+[data-theme="light"] .navbar{background:rgba(247,249,252,.85)}
+.nav-inner{height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--font-head);font-weight:800;font-size:1.15rem}
+.brand-badge{
+  width:38px;height:38px;border-radius:10px;background:var(--grad);
+  display:grid;place-items:center;color:#fff;font-size:1.2rem;box-shadow:0 8px 20px rgba(99,102,241,.35);
+}
+.brand small{display:block;font-family:var(--font-mono);font-size:.68rem;font-weight:600;color:var(--accent2);letter-spacing:.05em}
+.nav-links{display:flex;align-items:center;gap:24px;font-size:.9rem;font-weight:500;color:var(--muted)}
+.nav-links a:hover{color:var(--text)}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{
+  width:40px;height:40px;border-radius:10px;border:1px solid var(--border);
+  background:var(--panel);cursor:pointer;display:grid;place-items:center;transition:.2s;
+}
+.icon-btn:hover{border-color:var(--accent2);transform:translateY(-1px)}
+.btn{
+  padding:10px 18px;border-radius:10px;font-weight:600;font-size:.9rem;cursor:pointer;
+  border:1px solid transparent;transition:.2s;display:inline-flex;align-items:center;gap:8px;
+}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:0 10px 25px rgba(99,102,241,.35)}
+.btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn-ghost{background:var(--panel);border-color:var(--border);color:var(--text)}
+.btn-ghost:hover{border-color:var(--border2)}
+
+/* ============ HERO ============ */
+.hero{padding:76px 0 64px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;
+  background:var(--chipbg);border:1px solid var(--border);font-family:var(--font-mono);
+  font-size:.76rem;color:var(--accent2);margin-bottom:18px;
+}
+.hero h1{font-size:clamp(2.1rem,4vw,3.35rem);font-weight:800;letter-spacing:-.02em;margin-bottom:18px}
+.hero p.lead{font-size:1.06rem;color:var(--muted);max-width:58ch;margin-bottom:28px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:34px}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.stat-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;
+  backdrop-filter:blur(12px);
+}
+.stat-card strong{display:block;font-family:var(--font-head);font-size:1.55rem;font-weight:800}
+.stat-card span{font-size:.8rem;color:var(--muted)}
+
+/* Terminal Live Engine Card */
+.engine-card{
+  background:var(--panel2);border:1px solid var(--border2);border-radius:18px;
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.engine-top{
+  padding:12px 16px;background:rgba(148,163,184,.06);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;font-family:var(--font-mono);font-size:.76rem;color:var(--muted);
+}
+.dots{display:flex;gap:6px}
+.dots i{width:10px;height:10px;border-radius:50%;display:block}
+.engine-body{padding:20px;font-family:var(--font-mono);font-size:.82rem;display:grid;gap:14px}
+.log-line{padding:10px 12px;border-radius:10px;background:var(--chipbg);border-left:3px solid var(--accent2)}
+.log-line.warn{border-left-color:var(--warn)}
+.log-line.good{border-left-color:var(--good)}
+.tag{
+  display:inline-block;padding:2px 8px;border-radius:6px;font-size:.7rem;font-weight:600;
+  background:rgba(99,102,241,.2);color:var(--accent2);margin-right:6px;
+}
+
+/* ============ DASHBOARD & ANALYTICS ============ */
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:32px}
+.sec-head h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800}
+.sec-head p{color:var(--muted);max-width:56ch}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  padding:7px 14px;border-radius:99px;border:1px solid var(--border);background:var(--panel);
+  font-size:.82rem;font-weight:600;cursor:pointer;transition:.2s;color:var(--muted);
+}
+.chip.active,.chip:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.dash-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:22px;margin-bottom:28px}
+.card{
+  background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:24px;
+  backdrop-filter:blur(12px);box-shadow:var(--shadow);
+}
+.card h3{font-size:1.08rem;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between}
+.card .sub{font-size:.83rem;color:var(--muted);margin-bottom:18px}
+
+/* Root Cause Bars */
+.rc-list{display:grid;gap:14px}
+.rc-item{display:grid;gap:6px}
+.rc-meta{display:flex;justify-content:space-between;font-size:.86rem;font-weight:600}
+.rc-bar{height:10px;border-radius:99px;background:var(--chipbg);overflow:hidden}
+.rc-fill{height:100%;border-radius:99px;background:var(--grad);transition:width .6s ease}
+
+/* Department Heatmap */
+.dept-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.dept-box{
+  padding:14px;border-radius:12px;border:1px solid var(--border);background:var(--panel2);
+  display:flex;flex-direction:column;gap:4px;
+}
+.dept-box strong{font-size:.92rem}
+.dept-box span{font-size:.78rem;color:var(--muted)}
+.badge{
+  align-self:flex-start;margin-top:4px;padding:2px 8px;border-radius:6px;font-size:.72rem;font-weight:700;
+}
+.b-bad{background:rgba(248,113,113,.16);color:var(--bad)}
+.b-warn{background:rgba(251,191,36,.16);color:var(--warn)}
+.b-good{background:rgba(52,211,153,.16);color:var(--good)}
+
+/* ============ SIMULATOR & TICKET FEED ============ */
+.sim-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:24px}
+.form-group{display:grid;gap:6px;margin-bottom:14px}
+.form-group label{font-size:.82rem;font-weight:600;color:var(--muted)}
+.input{
+  width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--border);
+  background:var(--panel2);color:var(--text);transition:.2s;
+}
+.input:focus{border-color:var(--accent2);outline:none}
+
+.ticket-list{display:grid;gap:12px;max-height:460px;overflow-y:auto;padding-right:4px}
+.ticket{
+  padding:16px;border-radius:14px;border:1px solid var(--border);background:var(--panel2);
+  display:grid;gap:8px;animation:fadeUp .35s ease;
+}
+.ticket-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.8rem}
+.ticket-id{font-family:var(--font-mono);color:var(--accent2);font-weight:600}
+.ticket-title{font-weight:700;font-size:.96rem}
+.ticket-ai{
+  padding:10px 12px;border-radius:10px;background:var(--chipbg);font-size:.82rem;
+  border-left:3px solid var(--accent);
+}
+.ticket-foot{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--muted)}
+.resolve-btn{
+  padding:5px 11px;border-radius:8px;border:1px solid var(--border);background:transparent;
+  cursor:pointer;font-size:.76rem;font-weight:600;transition:.2s;
+}
+.resolve-btn:hover{border-color:var(--good);color:var(--good)}
+
+/* ============ FOOTER ============ */
+footer{padding:40px 0;border-top:1px solid var(--border);color:var(--muted);font-size:.85rem}
+.foot-inner{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px}
+
+@media (max-width:900px){
+  .hero-grid,.dash-grid,.sim-grid{grid-template-columns:1fr}
+  .nav-links{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="notice">
+  <span class="pulse-dot"></span>
+  <span><strong>BIST Bhopal Live Telemetry:</strong> AI Cluster Engine active — 94.2% repeat-complaint prevention rate across 6 campus departments.</span>
+</div>
+
+<nav class="navbar">
+  <div class="container nav-inner">
+    <a href="#" class="brand">
+      <div class="brand-badge">🤖</div>
+      <div>
+        BIST ResolveAI
+        <small>BANSAL COLLEGE • BHOPAL</small>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="#analytics">Root-Cause Clusters</a>
+      <a href="#simulator">AI Triage Simulator</a>
+      <a href="#feed">Live Grievance Feed</a>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" title="Toggle Dark/Light Theme" aria-label="Toggle theme">🌙</button>
+      <a href="#simulator" class="btn btn-primary">+ Log Grievance</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container hero-grid">
+    <div class="reveal visible">
+      <div class="eyebrow">⚡ CAMPUS GRIEVANCE INTELLIGENCE v2.6</div>
+      <h1>Stop Treating Symptoms. Eliminate <span class="grad-text">Root Causes.</span></h1>
+      <p class="lead">BIST ResolveAI automatically clusters student &amp; faculty complaints at Bansal Institute of Science &amp; Technology, detects recurring systemic bottlenecks, and dispatches permanent preventive fixes.</p>
+      <div class="hero-cta">
+        <a href="#simulator" class="btn btn-primary">Test AI Root-Cause Triage</a>
+        <a href="#analytics" class="btn btn-ghost">Explore Campus Clusters</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <strong class="grad-text" id="statTotal">1,284</strong>
+          <span>Grievances Clustered</span>
+        </div>
+        <div class="stat-card">
+          <strong style="color:var(--good)">-68%</strong>
+          <span>Repeat Tickets (30d)</span>
+        </div>
+        <div class="stat-card">
+          <strong style="color:var(--accent2)">4.2 hrs</strong>
+          <span>Avg. Root-Cause SLA</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="engine-card reveal visible" style="--d:.12s">
+      <div class="engine-top">
+        <div class="dots"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i></div>
+        <span>bist-nlp-cluster-engine.log</span>
+      </div>
+      <div class="engine-body">
+        <div class="log-line">
+          <span class="tag">CLUSTER #RC-104</span> <strong>Block-C Wi-Fi Packet Drop</strong><br>
+          <span style="color:var(--muted)">19 similar tickets merged → Root Cause: DHCP lease exhaustion on 3rd-floor APs.</span>
+        </div>
+        <div class="log-line warn">
+          <span class="tag" style="background:rgba(251,191,36,.2);color:var(--warn)">PREVENTIVE ACTION</span> <strong>Bus Route #7 Delay</strong><br>
+          <span style="color:var(--muted)">MP Nagar choke point detected 08:15–08:40 AM. Departure shifted -12 mins.</span>
+        </div>
+        <div class="log-line good">
+          <span class="tag" style="background:rgba(52,211,153,.2);color:var(--good)">VERIFIED FIX</span> <strong>RGPV Exam Portal Sync</strong><br>
+          <span style="color:var(--muted)">0 repeat complaints in last 14 days after automated roll-number validation patch.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="analytics" class="section alt">
+  <div class="container">
+    <div class="sec-head">
+      <div>
+        <h2>Systemic Root-Cause Clusters</h2>
+        <p>Semantic NLP groups scattered complaints into actionable infrastructure and academic fixes.</p>
+      </div>
+      <div class="filters" id="deptFilters">
+        <button class="chip active" data-dept="ALL">All Campus</button>
+        <button class="chip" data-dept="IT & Labs">IT &amp; Labs</button>
+        <button class="chip" data-dept="Transport">Transport</button>
+        <button class="chip" data-dept="Academics">Academics</button>
+        <button class="chip" data-dept="Hostel & Canteen">Hostel &amp; Canteen</button>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="card">
+        <h3>Top Recurring Root Causes <span style="font-size:.8rem;color:var(--accent2)" id="filterLabel">All Campus</span></h3>
+        <p class="sub">Ranked by repeat-complaint velocity and student impact score.</p>
+        <div class="rc-list" id="rcList"></div>
+      </div>
+
+      <div class="card">
+        <h3>Department Health Matrix</h3>
+        <p class="sub">Real-time repeat-rate monitoring across BIST Bhopal.</p>
+        <div class="dept-grid">
+          <div class="dept-box">
+            <strong>CSE &amp; IT Labs</strong>
+            <span>42 tickets • 96% resolved</span>
+            <span class="badge b-good">Low Repeat (4%)</span>
+          </div>
+          <div class="dept-box">
+            <strong>Bansal Bus Fleet</strong>
+            <span>31 tickets • Route timing</span>
+            <span class="badge b-warn">Action Active</span>
+          </div>
+          <div class="dept-box">
+            <strong>Exam &amp; ERP Cell</strong>
+            <span>18 tickets • Auto-patched</span>
+            <span class="badge b-good">Stable (2%)</span>
+          </div>
+          <div class="dept-box">
+            <strong>Hostel &amp; Mess</strong>
+            <span>27 tickets • Water &amp; menu</span>
+            <span class="badge b-bad">High Alert (19%)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="simulator" class="section">
+  <div class="container sim-grid">
+    <div class="card">
+      <h3>AI Grievance Triage Simulator</h3>
+      <p class="sub">Submit a sample student complaint to see instant root-cause linking and duplicate prevention.</p>
+      <form id="grievanceForm">
+        <div class="form-group">
+          <label for="deptSelect">Department / Category</label>
+          <select id="deptSelect" class="input">
+            <option value="IT & Labs">IT &amp; Labs (Wi-Fi, Systems, Software)</option>
+            <option value="Transport">Transport (Buses, Routes, Timings)</option>
+            <option value="Academics">Academics (Exams, Attendance, Library)</option>
+            <option value="Hostel & Canteen">Hostel &amp; Canteen (Mess, Water, Maintenance)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="titleInput">Issue Summary</label>
+          <input id="titleInput" class="input" type="text" placeholder="e.g., Lab 4 Ubuntu systems failing to connect to proxy" required>
+        </div>
+        <div class="form-group">
+          <label for="descInput">Details &amp; Location</label>
+          <textarea id="descInput" class="input" rows="3" placeholder="Mention block, floor, route number, or error message..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Analyze &amp; Link Root Cause</button>
+      </form>
+    </div>
+
+    <div class="card" id="feed">
+      <h3>Live Clustered Grievance Feed <span class="badge b-good" id="ticketCount">4 Active</span></h3>
+      <p class="sub">Automatically deduplicated and mapped to systemic action items.</p>
+      <div class="ticket-list" id="ticketList"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container foot-inner">
+    <div><strong>BIST ResolveAI</strong> — Bansal Institute of Science &amp; Technology, Kokta, Anand Nagar, Bhopal.</div>
+    <div>Built for proactive campus governance &amp; zero repeat grievances.</div>
+  </div>
+</footer>
+
+<script>
+/* ============ DATA ============ */
+const rootCauses = [
+  { dept: "IT & Labs", title: "Block-C 3rd Floor Wi-Fi DHCP Pool Exhaustion", count: 38, pct: 88, fix: "Expanded subnet mask & scheduled 6-hr lease flush." },
+  { dept: "Transport", title: "Morning Congestion Delay on Route #7 (MP Nagar)", count: 29, pct: 74, fix: "Adjusted departure 12 mins earlier; added buffer stop." },
+  { dept: "Hostel & Canteen", title: "Peak-Hour RO Water Cooler Pressure Drop (Boys Hostel)", count: 24, pct: 64, fix: "Booster pump timer recalibrated for 12:30–14:30." },
+  { dept: "Academics", title: "Biometric Attendance Sync Lag After 1st Lecture", count: 19, pct: 52, fix: "Switched terminal batch upload to 5-min cron interval." },
+  { dept: "IT & Labs", title: "Outdated Python/CUDA Drivers in AI Lab-2", count: 15, pct: 41, fix: "Golden disk image rolled out across 60 workstations." }
+];
+
+let tickets = [
+  { id: "BIST-2041", dept: "IT & Labs", title: "Wi-Fi disconnects every 15 mins in C-304", cluster: "RC-104 (Merged with 18 reports)", action: "Network team replacing DHCP lease table tonight.", status: "In Progress" },
+  { id: "BIST-2040", dept: "Transport", title: "Bus #7 reaching gate at 9:12 AM instead of 8:55 AM", cluster: "RC-089 (Merged with 11 reports)", action: "Route schedule updated effective tomorrow morning.", status: "Preventive Fix Applied" },
+  { id: "BIST-2039", dept: "Academics", title: "Mid-sem seating chart PDF not loading on mobile", cluster: "RC-112 (New Root Cause)", action: "Compressed portal asset & enabled CDN caching.", status: "Resolved" },
+  { id: "BIST-2038", dept: "Hostel & Canteen", title: "2nd floor water cooler warm during lunch break", cluster: "RC-095 (Merged with 7 reports)", action: "Compressor relay scheduled for replacement at 4 PM.", status: "In Progress" }
+];
+
+/* ============ THEME TOGGLE ============ */
+const root = document.documentElement;
+const themeBtn = document.getElementById("themeToggle");
+const savedTheme = localStorage.getItem("bist-theme");
+if (savedTheme) {
+  root.setAttribute("data-theme", savedTheme);
+  themeBtn.textContent = savedTheme === "light" ? "☀️" : "🌙";
+}
+themeBtn.addEventListener("click", () => {
+  const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  root.setAttribute("data-theme", next);
+  localStorage.setItem("bist-theme", next);
+  themeBtn.textContent = next === "light" ? "☀️" : "🌙";
+});
+
+/* ============ RENDER ROOT CAUSES ============ */
+const rcList = document.getElementById("rcList");
+const filterLabel = document.getElementById("filterLabel");
+
+function renderRootCauses(filter = "ALL") {
+  filterLabel.textContent = filter === "ALL" ? "All Campus" : filter;
+  const items = filter === "ALL" ? rootCauses : rootCauses.filter(r => r.dept === filter);
+  rcList.innerHTML = items.map(item => `
+    <div class="rc-item">
+      <div class="rc-meta">
+        <span>${item.title}</span>
+        <span style="color:var(--accent2)">${item.count} repeats</span>
+      </div>
+      <div class="rc-bar"><div class="rc-fill" style="width:${item.pct}%"></div></div>
+      <div style="font-size:.78rem;color:var(--muted)">✅ Fix: ${item.fix}</div>
+    </div>
+  `).join("");
+}
+renderRootCauses();
+
+document.getElementById("deptFilters").addEventListener("click", e => {
+  if (!e.target.classList.contains("chip")) return;
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  e.target.classList.add("active");
+  renderRootCauses(e.target.dataset.dept);
+});
+
+/* ============ RENDER TICKETS ============ */
+const ticketList = document.getElementById("ticketList");
+const ticketCount = document.getElementById("ticketCount");
+
+function renderTickets() {
+  ticketCount.textContent = `${tickets.length} Active`;
+  ticketList.innerHTML = tickets.map((t, idx) => `
+    <div class="ticket">
+      <div class="ticket-head">
+        <span class="ticket-id">${t.id} • ${t.dept}</span>
+        <span class="badge ${t.status === 'Resolved' ? 'b-good' : 'b-warn'}">${t.status}</span>
+      </div>
+      <div class="ticket-title">${t.title}</div>
+      <div class="ticket-ai">
+        <strong>🤖 AI Cluster:</strong> ${t.cluster}<br>
+        <strong>🛠️ Action:</strong> ${t.action}
+      </div>
+      <div class="ticket-foot">
+        <span>Auto-triaged in 0.4s</span>
+        ${t.status !== 'Resolved' ? `<button class="resolve-btn" onclick="markResolved(${idx})">Mark Verified Fix ✓</button>` : '<span>Closed • Monitoring</span>'}
+      </div>
+    </div>
+  `).join("");
+}
+renderTickets();
+
+window.markResolved = function(idx) {
+  tickets[idx].status = "Resolved";
+  renderTickets();
+};
+
+/* ============ AI TRIAGE SIMULATOR ============ */
+function inferRootCause(dept, text) {
+  const q = text.toLowerCase();
+  if (q.includes("wifi") || q.includes("wi-fi") || q.includes("internet") || q.includes("network") || q.includes("proxy")) {
+    return { cluster: "RC-104 (Linked to Campus Network Pool)", action: "Auto-routed to BIST NOC; AP lease reset queued." };
+  }
+  if (q.includes("bus") || q.includes("late") || q.includes("route") || q.includes("transport")) {
+    return { cluster: "RC-089 (Linked to Fleet Telemetry)", action: "GPS log flagged for Transport In-Charge schedule audit." };
+  }
+  if (q.includes("water") || q.includes("mess") || q.includes("food") || q.includes("canteen") || q.includes("hostel")) {
+    return { cluster: "RC-095 (Linked to Hostel Facility Ops)", action: "Maintenance work-order dispatched with 4-hr SLA." };
+  }
+  return { cluster: `RC-${Math.floor(120 + Math.random()*80)} (New ${dept} Pattern)`, action: `Assigned to ${dept} Coordinator for root-cause verification.` };
+}
+
+document.getElementById("grievanceForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const dept = document.getElementById("deptSelect").value;
+  const title = document.getElementById("titleInput").value.trim();
+  const desc = document.getElementById("descInput").value.trim();
+  const ai = inferRootCause(dept, `${title} ${desc}`);
+
+  tickets.unshift({
+    id: `BIST-${2042 + tickets.length}`,
+    dept,
+    title,
+    cluster: ai.cluster,
+    action: ai.action,
+    status: "In Progress"
+  });
+
+  const statEl = document.getElementById("statTotal");
+  statEl.textContent = (parseInt(statEl.textContent.replace(/,/g, ""), 10) + 1).toLocaleString();
+
+  renderTickets();
+  e.target.reset();
+});
+</script>
+</body>
+</html>
